@@ -1,4 +1,5 @@
 import jsrsasign from 'jsrsasign';
+import { buildRequestTarget } from './requestTarget';
 
 // Extensions are implemented as JavaScript classes
 // @ts-ignore
@@ -78,7 +79,6 @@ class OciFnAuth {
 
 		const parsedUrl = new URL(request.urlBase);
 		const hostname = parsedUrl.host;
-		const urlPath = parsedUrl.pathname;
 
 		const apiKeyId = `${this.tenancyId}/${this.userId}/${this.keyFingerprint}`;
 		let signingStr = "";
@@ -90,24 +90,7 @@ class OciFnAuth {
 
 			switch (header) {
 				case "(request-target)":
-					let requestTarget = "(request-target): " + method.toLowerCase() + " " + urlPath;
-
-					const paramNames = request.getUrlParametersNames();
-
-					if (paramNames !== undefined && paramNames.length > 0) {
-						let queryStr = "?";
-						let index = 0;
-						for (const param of paramNames) {
-							const val = encodeURIComponent(request.getUrlParameterByName(param));
-							queryStr += index > 0 ? "&" : "";
-							queryStr += param + "=" + val;
-							index++;
-						}
-
-						requestTarget += queryStr;
-					}
-
-					signingStr += requestTarget;
+					signingStr += "(request-target): " + buildRequestTarget(method, request.url);
 					break;
 				case "content-length":
 					signingStr += header + ": " + new TextEncoder().encode(body).length;
