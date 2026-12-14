@@ -1,6 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "compilerOptions": { "outDir": "build-test", "rootDir": ".", "types": ["node"] },
-  "include": ["src/signing.ts", "__tests__/**/*.ts"],
-  "exclude": ["node_modules"]
-}

@@ -6,7 +6,7 @@ import {
 	isObjectStorageUpload,
 	methodRequiresBodyHeaders,
 	utf8ByteLength
-} from '../src/signing';
+} from '../src/signing.ts';
 
 const none = () => false;
 const has = (...names: string[]) => (n: string) => names.includes(n);

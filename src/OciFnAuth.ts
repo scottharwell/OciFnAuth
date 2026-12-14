@@ -1,5 +1,6 @@
 import jsrsasign from 'jsrsasign';
 import { getContentLength, getHeadersToSign, methodRequiresBodyHeaders } from './signing';
+import { buildRequestTarget } from './requestTarget';
 
 // Extensions are implemented as JavaScript classes
 // @ts-ignore
@@ -77,24 +78,7 @@ class OciFnAuth {
 
 			switch (header) {
 				case "(request-target)":
-					let requestTarget = "(request-target): " + method.toLowerCase() + " " + urlPath;
-
-					const paramNames = request.getUrlParametersNames();
-
-					if (paramNames !== undefined && paramNames.length > 0) {
-						let queryStr = "?";
-						let index = 0;
-						for (const param of paramNames) {
-							const val = encodeURIComponent(request.getUrlParameterByName(param));
-							queryStr += index > 0 ? "&" : "";
-							queryStr += param + "=" + val;
-							index++;
-						}
-
-						requestTarget += queryStr;
-					}
-
-					signingStr += requestTarget;
+					signingStr += "(request-target): " + buildRequestTarget(method, request.url);
 					break;
 				case "content-length":
 					signingStr += header + ": " + getContentLength(request.getHeaderByName("content-length"), body);
