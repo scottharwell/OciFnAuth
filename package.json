@@ -5,7 +5,7 @@
   "main": "OciFnAuth.js",
   "scripts": {
     "build": "rm -rf build/ && BUILD_ENV=build ./node_modules/.bin/webpack",
-    "test": "exit 0"
+    "test": "rm -rf build-test && tsc -p tsconfig.test.json && node --test build-test/__tests__/*.test.js"
   },
   "author": "Scott Harwell",
   "license": "MIT",
@@ -38,6 +38,7 @@
     "@babel/template": "^7.28.6",
     "@babel/types": "^7.29.0",
     "@types/jsrsasign": "^10.5.15",
+    "@types/node": "^22.20.8",
     "path": "^0.12.7",
     "ts-loader": "^9.5.7",
     "typescript": "^6.0.3",

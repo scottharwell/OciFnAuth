@@ -1,4 +1,5 @@
 import jsrsasign from 'jsrsasign';
+import { getContentLength, getHeadersToSign, methodRequiresBodyHeaders } from './signing';
 
 // Extensions are implemented as JavaScript classes
 // @ts-ignore
@@ -19,8 +20,6 @@ class OciFnAuth {
 		// @ts-ignore
 		InputField("privateKey", "Private Key", "SecureValue", { persisted: true })
 	];
-
-	static methodsThatRequireExtraHeaders = ["POST", "PUT", "PATCH"];
 
 	version: string | undefined;
 	tenancyId: string | undefined;
@@ -57,28 +56,16 @@ class OciFnAuth {
 
 		request.setHeader("accept", "application/json");
 
-		let headersToSign = [
-			"date",
-			"(request-target)",
-			"host"
-		];
-
-		if (OciFnAuth.methodsThatRequireExtraHeaders.includes(method.toUpperCase())) {
-			headersToSign = headersToSign.concat([
-				"content-length",
-				"content-type",
-				"x-content-sha256"
-			]);
-		}
-
-		// if x-date and date are included, then drop the date header
-		if (typeof (request.getHeaderByName("x-date")) === "string") {
-			headersToSign[ 0 ] = "x-date";
-		}
-
 		const parsedUrl = new URL(request.urlBase);
 		const hostname = parsedUrl.host;
 		const urlPath = parsedUrl.pathname;
+
+		// Object Storage PutObject/UploadPart are exempt from the body headers.
+		const headersToSign = getHeadersToSign(
+			method,
+			urlPath,
+			(name: string) => typeof (request.getHeaderByName(name)) === "string"
+		);
 
 		const apiKeyId = `${this.tenancyId}/${this.userId}/${this.keyFingerprint}`;
 		let signingStr = "";
@@ -110,7 +97,7 @@ class OciFnAuth {
 					signingStr += requestTarget;
 					break;
 				case "content-length":
-					signingStr += header + ": " + new TextEncoder().encode(body).length;
+					signingStr += header + ": " + getContentLength(request.getHeaderByName("content-length"), body);
 					break;
 				case "host":
 					signingStr += header + ": " + hostname;
@@ -168,7 +155,7 @@ class OciFnAuth {
 			request.setHeader("x-date", dynamicTimeValue);
 		}
 
-		if (OciFnAuth.methodsThatRequireExtraHeaders.includes(method.toUpperCase())) {
+		if (methodRequiresBodyHeaders(method, new URL(request.urlBase).pathname)) {
 			const contentHash = request.getHeaderByName("x-content-sha256");
 			
 			if (!contentHash) {
