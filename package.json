@@ -5,7 +5,7 @@
   "main": "OciFnAuth.js",
   "scripts": {
     "build": "rm -rf build/ && BUILD_ENV=build ./node_modules/.bin/webpack",
-    "test": "exit 0"
+    "test": "node --test --experimental-strip-types __tests__/*.test.ts"
   },
   "author": "Scott Harwell",
   "license": "MIT",
